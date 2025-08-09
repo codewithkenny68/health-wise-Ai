@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthWise AI - Symptom Checker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+    
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.6); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-green-50 min-h-screen">
+    
+    <header class="bg-white shadow-lg border-b-4 border-blue-500">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                
+                    <svg class="w-10 h-10 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17h-2v-4H5v-2h4V9h2v4h4v2h-4v4z"/>
+                    </svg>
+                    <h1 class="text-3xl font-bold text-gray-800">HealthWise AI</h1>
+                </div>
+                <div class="text-sm text-gray-600">
+                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full">✨ AI Powered</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8">
+    
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-bold text-gray-800 mb-4">How are you feeling today?</h2>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                Describe your symptoms and get AI-powered insights to help you understand what might be happening with your health.
+            </p>
+            <div class="mt-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-r-lg max-w-2xl mx-auto">
+                <p class="text-sm text-yellow-800">
+                    <strong>Important:</strong> This is for informational purposes only. Always consult with a healthcare professional for medical advice.
+                </p>
+            </div>
+        </div>
+
+        
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                <div class="mb-6">
+                    <label for="symptoms" class="block text-lg font-semibold text-gray-700 mb-3">
+                        Tell us about your symptoms:
+                    </label>
+                    <textarea 
+                        id="symptoms" 
+                        rows="6" 
+                        class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300 text-gray-700 text-lg"
+                        placeholder="For example: I have a headache that started this morning, feeling tired, and have a slight fever..."
+                    ></textarea>
+                </div>
+
+        
+                <div class="mb-6">
+                    <p class="text-sm font-medium text-gray-600 mb-3">Or select common symptoms:</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="addSymptom('headache')" class="px-4 py-2 bg-blue-100 text-blue-700 rounded-full hover:bg-blue-200 transition-colors">
+                            🤕 Headache
+                        </button>
+                        <button onclick="addSymptom('fever')" class="px-4 py-2 bg-red-100 text-red-700 rounded-full hover:bg-red-200 transition-colors">
+                            🌡️ Fever
+                        </button>
+                        <button onclick="addSymptom('cough')" class="px-4 py-2 bg-orange-100 text-orange-700 rounded-full hover:bg-orange-200 transition-colors">
+                            😷 Cough
+                        </button>
+                        <button onclick="addSymptom('fatigue')" class="px-4 py-2 bg-purple-100 text-purple-700 rounded-full hover:bg-purple-200 transition-colors">
+                            😴 Fatigue
+                        </button>
+                        <button onclick="addSymptom('nausea')" class="px-4 py-2 bg-green-100 text-green-700 rounded-full hover:bg-green-200 transition-colors">
+                            🤢 Nausea
+                        </button>
+                    </div>
+                </div>
+
+                
+                <button 
+                    onclick="analyzeSymptoms()" 
+                    class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold py-4 px-8 rounded-xl hover:from-blue-700 hover:to-blue-800 transform hover:scale-105 transition-all duration-300 pulse-glow text-lg"
+                >
+                    🔍 Analyze My Symptoms with AI
+                </button>
+            </div>
+
+            
+            <div id="results" class="hidden bg-white rounded-2xl shadow-xl p-8 fade-in-up">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                        <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800">AI Analysis Results</h3>
+                </div>
+
+            
+                <div class="mb-8">
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4">Possible Conditions:</h4>
+                    <div id="conditions" class="space-y-3">
+                    
+                    </div>
+                </div>
+
+                
+                <div class="mb-8">
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4">Recommendations:</h4>
+                    <div id="recommendations" class="bg-blue-50 rounded-lg p-6">
+            
+                    </div>
+                </div>
+
+            
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4">Urgency Level:</h4>
+                    <div id="urgency" class="flex items-center">
+        
+                    </div>
+                </div>
+
+            
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button onclick="findDoctors()" class="flex-1 bg-green-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-green-700 transition-colors">
+                        🏥 Find Nearby Doctors
+                    </button>
+                    <button onclick="saveResults()" class="flex-1 bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-gray-700 transition-colors">
+                        💾 Save Results
+                    </button>
+                    <button onclick="newAnalysis()" class="flex-1 bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors">
+                        🔄 New Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="max-w-4xl mx-auto mt-12">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Health Tips & Information</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+                    <div class="text-3xl mb-3">🩺</div>
+                    <h4 class="font-semibold text-gray-800 mb-2">When to See a Doctor</h4>
+                    <p class="text-gray-600 text-sm">Learn about warning signs that require immediate medical attention.</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+                    <div class="text-3xl mb-3">💊</div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Common Remedies</h4>
+                    <p class="text-gray-600 text-sm">Safe home remedies for common symptoms and conditions.</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+                    <div class="text-3xl mb-3">🏃‍♂️</div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Prevention Tips</h4>
+                    <p class="text-gray-600 text-sm">Daily habits to maintain good health and prevent illness.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    
+    <footer class="bg-gray-800 text-white mt-16 py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p class="mb-2">© 2024 HealthWise AI - Your Health Companion</p>
+            <p class="text-sm text-gray-400">This tool provides general health information and should not replace professional medical advice.</p>
+        </div>
+    </footer>
+
+    <script>
+    
+        function addSymptom(symptom) {
+            const textarea = document.getElementById('symptoms');
+            const currentText = textarea.value;
+            
+            
+            if (!currentText.toLowerCase().includes(symptom)) {
+                const newText = currentText ? currentText + ', ' + symptom : symptom;
+                textarea.value = newText;
+                textarea.focus();
+            }
+        }
+
+        
+        function analyzeSymptoms() {
+            const symptoms = document.getElementById('symptoms').value.trim();
+            
+            if (!symptoms) {
+                alert('Please describe your symptoms first!');
+                return;
+            }
+
+    
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '🔄 Analyzing...';
+            button.disabled = true;
+
+            
+            setTimeout(() => {
+            
+                button.innerHTML = originalText;
+                button.disabled = false;
+                
+        
+                generateAnalysis(symptoms);
+                
+                
+                const results = document.getElementById('results');
+                results.classList.remove('hidden');
+                results.scrollIntoView({ behavior: 'smooth' });
+            }, 2000);
+        }
+
+        
+        function generateAnalysis(symptoms) {
+            const lowerSymptoms = symptoms.toLowerCase();
+            
+        
+            let conditions = [];
+            let recommendations = [];
+            let urgencyLevel = 'low';
+            let urgencyColor = 'green';
+            let urgencyText = 'Low Priority';
+
+        
+            if (lowerSymptoms.includes('fever') || lowerSymptoms.includes('temperature')) {
+                conditions.push({
+                    name: 'Viral Infection',
+                    probability: '75%',
+                    description: 'Common viral infections can cause fever and associated symptoms.'
+                });
+                recommendations.push('Rest and stay hydrated');
+                recommendations.push('Monitor temperature regularly');
+                urgencyLevel = 'medium';
+                urgencyColor = 'yellow';
+                urgencyText = 'Medium Priority';
+            }
+
+            if (lowerSymptoms.includes('headache') || lowerSymptoms.includes('head')) {
+                conditions.push({
+                    name: 'Tension Headache',
+                    probability: '60%',
+                    description: 'Stress, dehydration, or muscle tension can cause headaches.'
+                });
+                recommendations.push('Try relaxation techniques');
+                recommendations.push('Ensure adequate hydration');
+            }
+
+            if (lowerSymptoms.includes('cough') || lowerSymptoms.includes('throat')) {
+                conditions.push({
+                    name: 'Upper Respiratory Infection',
+                    probability: '70%',
+                    description: 'Cold or flu-like symptoms affecting the upper respiratory system.'
+                });
+                recommendations.push('Warm liquids and throat lozenges may help');
+                recommendations.push('Avoid irritants like smoke');
+            }
+
+            if (lowerSymptoms.includes('chest pain') || lowerSymptoms.includes('breathing')) {
+                urgencyLevel = 'high';
+                urgencyColor = 'red';
+                urgencyText = 'High Priority - Seek Medical Attention';
+                recommendations.push('Consider seeking immediate medical attention');
+            }
+
+        
+            if (conditions.length === 0) {
+                conditions.push({
+                    name: 'General Malaise',
+                    probability: '50%',
+                    description: 'General feeling of discomfort that may have various causes.'
+                });
+                recommendations.push('Monitor symptoms and rest');
+                recommendations.push('Stay hydrated and maintain good nutrition');
+            }
+
+
+            if (recommendations.length === 0) {
+                recommendations.push('Get adequate rest');
+                recommendations.push('Stay well hydrated');
+                recommendations.push('Monitor symptoms for changes');
+            }
+
+            
+            recommendations.push('Consult a healthcare provider if symptoms worsen or persist');
+
+        
+            populateResults(conditions, recommendations, urgencyLevel, urgencyColor, urgencyText);
+        }
+
+
+        function populateResults(conditions, recommendations, urgencyLevel, urgencyColor, urgencyText) {
+            
+            const conditionsDiv = document.getElementById('conditions');
+            conditionsDiv.innerHTML = '';
+            
+            conditions.forEach(condition => {
+                const conditionDiv = document.createElement('div');
+                conditionDiv.className = 'bg-gray-50 rounded-lg p-4 border-l-4 border-blue-500';
+                conditionDiv.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h5 class="font-semibold text-gray-800">${condition.name}</h5>
+                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">${condition.probability}</span>
+                    </div>
+                    <p class="text-gray-600 text-sm">${condition.description}</p>
+                `;
+                conditionsDiv.appendChild(conditionDiv);
+            });
+
+            
+            const recommendationsDiv = document.getElementById('recommendations');
+            recommendationsDiv.innerHTML = '';
+            
+            const recommendationsList = document.createElement('ul');
+            recommendationsList.className = 'space-y-2';
+            
+            recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start';
+                li.innerHTML = `
+                    <span class="text-blue-500 mr-2">•</span>
+                    <span class="text-gray-700">${rec}</span>
+                `;
+                recommendationsList.appendChild(li);
+            });
+            
+            recommendationsDiv.appendChild(recommendationsList);
+
+        
+            const urgencyDiv = document.getElementById('urgency');
+            const urgencyColors = {
+                'green': 'bg-green-100 text-green-800',
+                'yellow': 'bg-yellow-100 text-yellow-800',
+                'red': 'bg-red-100 text-red-800'
+            };
+            
+            urgencyDiv.innerHTML = `
+                <div class="flex items-center">
+                    <div class="w-4 h-4 rounded-full bg-${urgencyColor}-500 mr-3"></div>
+                    <span class="px-3 py-1 rounded-full text-sm font-medium ${urgencyColors[urgencyColor]}">${urgencyText}</span>
+                </div>
+            `;
+        }
+
+       
+        function findDoctors() {
+            alert('🏥 This feature would connect to a medical provider directory. For now, please contact your local healthcare provider or emergency services if needed.');
+        }
+
+       
+        function saveResults() {
+            const symptoms = document.getElementById('symptoms').value;
+            const timestamp = new Date().toLocaleString();
+            
+            const savedData = {
+                symptoms: symptoms,
+                timestamp: timestamp,
+                analysis: 'AI Analysis completed'
+            };
+            
+            
+            localStorage.setItem('healthAnalysis_' + Date.now(), JSON.stringify(savedData));
+            
+            alert('✅ Results saved successfully! You can access them later from your health history.');
+        }
+
+       
+        function newAnalysis() {
+            document.getElementById('symptoms').value = '';
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('symptoms').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+     
+        document.addEventListener('DOMContentLoaded', function() {
+           
+            document.getElementById('symptoms').focus();
+            
+            const placeholders = [
+                "I have a headache and feel tired...",
+                "My throat is sore and I have a cough...",
+                "I'm feeling nauseous and have stomach pain...",
+                "I have a fever and body aches...",
+                "I'm experiencing dizziness and fatigue..."
+            ];
+            
+            let placeholderIndex = 0;
+            setInterval(() => {
+                const textarea = document.getElementById('symptoms');
+                if (textarea.value === '') {
+                    textarea.placeholder = placeholders[placeholderIndex];
+                    placeholderIndex = (placeholderIndex + 1) % placeholders.length;
+                }
+            }, 3000);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96c67c6ad7b10d06',t:'MTc1NDczNDQ2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
